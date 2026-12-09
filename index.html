@@ -99,8 +99,8 @@ tr.wn td:first-child{border-left:3px solid var(--kimi-color-accent)}
   <div class="bench" id="bench"></div>
   <div class="kpis" id="kpis"></div>
   <div>
-    <div class="kimi-section-title" style="margin-bottom:var(--kimi-space-2)">近一年收益 / 当年最大回撤分布</div>
-    <div class="chart" style="padding:var(--kimi-space-2)"><svg id="scatter" width="100%" height="300" role="img" aria-label="近一年收益与当年最大回撤散点图"></svg></div>
+    <div class="kimi-section-title" style="margin-bottom:var(--kimi-space-2)">今年以来收益 / 当年最大回撤分布</div>
+    <div class="chart" style="padding:var(--kimi-space-2)"><svg id="scatter" width="100%" height="300" role="img" aria-label="今年以来收益与当年最大回撤散点图"></svg></div>
   </div>
   <div>
     <div class="kimi-section-title" style="margin-bottom:var(--kimi-space-2)">区间收益分布（降序，高亮为维纳1号）</div>
@@ -188,9 +188,9 @@ function renderKPIs(){
 
 function renderScatter(){
   const svg = document.getElementById("scatter");
-  const peers = universePeers().filter(p=>p.dd!==null&&p.y1!==null);
+  const peers = universePeers().filter(p=>p.dd!==null&&p.ytd!==null);
   const Wd = svg.clientWidth || 900, H = 300, Pd = {l:44,r:12,t:10,b:28};
-  const xs = peers.map(p=>p.dd).concat([W.dd]), ys = peers.map(p=>p.y1).concat([W.y1]);
+  const xs = peers.map(p=>p.dd).concat([W.dd]), ys = peers.map(p=>p.ytd).concat([W.ytd]);
   const xMin = Math.min(-5, Math.floor(Math.min(...xs)/5)*5), xMax = 0;
   let yMin = Math.floor(Math.min(...ys)/10)*10, yMax = Math.ceil(Math.max(...ys)/10)*10;
   yMax = Math.min(yMax, 200); yMin = Math.max(yMin, -60);
@@ -204,17 +204,17 @@ function renderScatter(){
   for(let x=Math.ceil(xMin/10)*10; x<=0; x+=10){
     g += `<text x="${X(x)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--kimi-color-text-tertiary)">${x}%</text>`;
   }
-  const medX = median(peers.map(p=>p.dd)), medY = median(peers.map(p=>p.y1));
+  const medX = median(peers.map(p=>p.dd)), medY = median(peers.map(p=>p.ytd));
   g += `<line x1="${X(medX)}" x2="${X(medX)}" y1="${Pd.t}" y2="${H-Pd.b}" stroke="var(--kimi-color-text-quaternary)" stroke-dasharray="3 3"/>`;
   g += `<line x1="${Pd.l}" x2="${Wd-Pd.r}" y1="${Y(medY)}" y2="${Y(medY)}" stroke="var(--kimi-color-text-quaternary)" stroke-dasharray="3 3"/>`;
   peers.forEach(p=>{
-    const cy = p.y1>yMax||p.y1<yMin ? (p.y1>yMax?Pd.t+2:H-Pd.b-2) : Y(p.y1);
-    g += `<circle cx="${X(p.dd)}" cy="${cy}" r="3" fill="var(--kimi-color-text-quaternary)" fill-opacity="0.5"><title>${p.n} 近一年${fmt(p.y1)} 当年回撤${fmt(p.dd)}</title></circle>`;
+    const cy = p.ytd>yMax||p.ytd<yMin ? (p.ytd>yMax?Pd.t+2:H-Pd.b-2) : Y(p.ytd);
+    g += `<circle cx="${X(p.dd)}" cy="${cy}" r="3" fill="var(--kimi-color-text-quaternary)" fill-opacity="0.5"><title>${p.n} 今年以来${fmt(p.ytd)} 当年回撤${fmt(p.dd)}</title></circle>`;
   });
-  g += `<circle cx="${X(W.dd)}" cy="${Y(W.y1)}" r="7" fill="var(--kimi-color-accent)"/>`;
-  g += `<circle cx="${X(W.dd)}" cy="${Y(W.y1)}" r="11" fill="none" stroke="var(--kimi-color-accent)" stroke-opacity="0.35" stroke-width="2"/>`;
+  g += `<circle cx="${X(W.dd)}" cy="${Y(W.ytd)}" r="7" fill="var(--kimi-color-accent)"/>`;
+  g += `<circle cx="${X(W.dd)}" cy="${Y(W.ytd)}" r="11" fill="none" stroke="var(--kimi-color-accent)" stroke-opacity="0.35" stroke-width="2"/>`;
   const lx = Math.min(X(W.dd)+14, Wd-Pd.r-150);
-  g += `<text x="${lx}" y="${Y(W.y1)-4}" font-size="12" font-weight="500" fill="var(--kimi-color-accent)">维纳1号 ${fmt(W.y1)}</text>`;
+  g += `<text x="${lx}" y="${Y(W.ytd)-4}" font-size="12" font-weight="500" fill="var(--kimi-color-accent)">维纳1号 ${fmt(W.ytd)}</text>`;
   g += `<text x="${lx}" y="${Y(W.y1)+11}" font-size="10" fill="var(--kimi-color-text-secondary)">当年回撤 ${fmt(W.dd)}（${W.dd_peak} ~ ${W.dd_trough}）</text>`;
   g += `<text x="${Wd-Pd.r}" y="${H-8}" text-anchor="end" font-size="10" fill="var(--kimi-color-text-tertiary)">当年最大回撤 →</text>`;
   svg.setAttribute("viewBox", `0 0 ${Wd} ${H}`);
