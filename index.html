@@ -98,7 +98,7 @@ tr.wn td:first-child{border-left:3px solid var(--kimi-color-accent)}
   </div>
   <div class="bench" id="bench"></div>
   <div class="kpis" id="kpis"></div>
-  <div>
+  <div style="display:none"><!-- 散点图暂时隐藏（2026-12-09 用户要求），恢复时去掉 display:none -->
     <div class="kimi-section-title" style="margin-bottom:var(--kimi-space-2)">今年以来收益 / 当年最大回撤分布</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;color:var(--kimi-color-text-secondary);margin-bottom:6px">
       <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d93838"></span> 今年以来正收益</span>
@@ -181,6 +181,7 @@ function renderKPIs(){
   const peers = universePeers();
   document.getElementById("kpis").innerHTML = METRICS.map(m=>{
     const v = W[m.k], {r,n} = rankOf(peers, m.k, m.inv);
+    if(n<=1) return "";
     const med = median(peers.map(p=>p[m.k]).filter(x=>x!==null&&x!==undefined));
     const pct = Math.max(1, Math.round(r/n*100));
     return `<div class="kpi">
@@ -354,6 +355,7 @@ function renderQuant(){
     const vals = qs.map(p=>p[m.k]).filter(v=>v!==null&&v!==undefined);
     const med = median(vals);
     const rk = rankOf(qs, m.k, m.inv);
+    if(rk.n<=1) return "";
     return `<tr><td>${m.lb}</td>
       <td class="kimi-number ${cls(m.inv?-W[m.k]:W[m.k])}" style="font-weight:500">${fmt(W[m.k])}</td>
       <td class="kimi-number ${cls(m.inv?-med:med)}">${fmt(med)}</td>
@@ -369,7 +371,7 @@ const COLS = [
   {k:"y1", lb:"近一年", num:true}, {k:"dd", lb:"当年回撤", num:true}, {k:"ann", lb:"年化收益", num:true},
   {k:"y25", lb:"2025", num:true}, {k:"y24", lb:"2024", num:true}, {k:"y23", lb:"2023", num:true}
 ];
-let sortK = "y1", sortD = -1, tblQuery = "";
+let sortK = "ytd", sortD = -1, tblQuery = "";
 const METKEY = {"近一周":"w1","周":"w1","近一月":"m1","月":"m1","今年以来":"ytd","今年":"ytd","ytd":"ytd",
   "近一年":"y1","一年":"y1","回撤":"dd","当年回撤":"dd","年化":"ann","年化收益":"ann",
   "2025":"y25","2024":"y24","2023":"y23","净值":"nav"};
@@ -398,6 +400,8 @@ function matchQuery(a){
 function renderTable(){
   const tbl = document.getElementById("tbl");
   const peers = universePeers();
+  const visKeys = ["w1","m1","ytd","y1","dd","ann","y25","y24","y23"].filter(k=>peers.some(p=>p[k]!==null&&p[k]!==undefined));
+  if(["w1","m1","ytd","y1","dd","ann","y25","y24","y23"].includes(sortK) && !visKeys.includes(sortK)) sortK = "ytd";
   const rows = [...peers.map(p=>({...p, weina:false})), {...W, tp:"私募股票", st:"主观股票", weina:true}].sort((a,b)=>{
     if(a.weina) return -1; if(b.weina) return 1;
     const va = sortK==="prod" ? a.n : a[sortK], vb = sortK==="prod" ? b.n : b[sortK];
@@ -406,7 +410,7 @@ function renderTable(){
   }).filter(matchQuery);
   const cnt = document.getElementById("tblCount");
   if(cnt) cnt.textContent = tblQuery ? `匹配 ${rows.length} / ${peers.length + 1} 只` : `共 ${rows.length} 只`;
-  let h = "<thead><tr>" + COLS.map(c=>{
+  let h = "<thead><tr>" + COLS.filter(c=>c.k===null||!c.num||visKeys.includes(c.k)).map(c=>{
     const arrow = c.k===sortK ? (sortD===-1?" ↓":" ↑") : "";
     return `<th data-k="${c.k||''}" class="${c.num?'kimi-number':''}">${c.lb}${arrow}</th>`;
   }).join("") + "</tr></thead><tbody>";
@@ -416,7 +420,7 @@ function renderTable(){
       <td>${a.weina?'<span class="num">'+a.n+'</span><span class="tag">本基金</span>':a.n}</td>
       <td class="kimi-meta">${a.mg||'-'}</td>
       <td class="kimi-meta">${a.st}</td>
-      ${["w1","m1","ytd","y1","dd","ann","y25","y24","y23"].map(k=>`<td class="kimi-number ${a[k]===null||a[k]===undefined?'':cls(k==='dd'?-a[k]:a[k])}">${fmt(a[k])}</td>`).join("")}
+      ${visKeys.map(k=>`<td class="kimi-number ${a[k]===null||a[k]===undefined?'':cls(k==='dd'?-a[k]:a[k])}">${fmt(a[k])}</td>`).join("")}
     </tr>`;
   });
   tbl.innerHTML = h + "</tbody>";
