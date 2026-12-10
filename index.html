@@ -152,7 +152,7 @@ const DATA = {"asOf":"2026-12-04","source":"各大策略私募表(12.04)+年度�
 const W = DATA.weina, PEERS = DATA.peers, IDXS = DATA.indices;
 const UNIV = {
   subj: {lb:"主观股票", f:p=>p.st==="主观股票"},
-  quant:{lb:"量化产品", f:p=>p.st==="量化选股"||p.st==="量化择时"||p.st.startsWith("指数增强")},
+  quant:{lb:"量化产品", f:p=>p.st==="量化选股"||p.st==="量化择时"||(p.st||"").startsWith("指数增强")},
   eq:   {lb:"全部股票类", f:p=>p.tp==="私募股票"},
   all:  {lb:"全部产品", f:p=>true}
 };
@@ -420,7 +420,7 @@ function renderTable(){
       <td class="kimi-number">${a.weina?'★':i}</td>
       <td>${a.weina?'<span class="num">'+a.n+'</span><span class="tag">本基金</span>':a.n}</td>
       <td class="kimi-meta">${a.mg||'-'}</td>
-      <td class="kimi-meta">${a.st}</td>
+      <td class="kimi-meta">${a.st||'—'}</td>
       ${visKeys.map(k=>`<td class="kimi-number ${a[k]===null||a[k]===undefined?'':cls(k==='dd'?-a[k]:a[k])}">${fmt(a[k])}</td>`).join("")}
     </tr>`;
   });
