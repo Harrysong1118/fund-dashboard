@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上市公司交流 · 线下会议 公司勾选清单</title>
+<meta name="description" content="国泰海通道合活动「上市公司交流」（线下会议）845 家公司名单：点击公司卡片勾选，已选公司自动汇总在页面顶部，可一键复制发给同事。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="app-header">
+    <h1>上市公司交流 · 线下会议</h1>
+    <p class="subtitle">国泰海通道合活动 · 共 <b id="totalCount">845</b> 家公司 · 报名截止 <b>12月17日 18:00</b></p>
+  </header>
+
+  <div class="sticky-wrap">
+    <section class="summary" id="summary" aria-label="已选公司汇总">
+      <div class="summary-head">
+        <span class="count-chip">已选 <b id="selCount">0</b> 家</span>
+        <div class="summary-actions">
+          <button class="btn btn-primary" id="copyBtn" type="button">复制名单</button>
+          <button class="btn" id="clearBtn" type="button">清空</button>
+        </div>
+      </div>
+      <div class="chips" id="chipList" aria-live="polite"></div>
+      <p class="hint" id="summaryHint">还没勾选公司 —— 点击下方任意公司卡片即可选中，已选公司会汇总在这里。</p>
+    </section>
+
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="search" placeholder="搜索公司名称或代码，如：迈瑞 / 300760" aria-label="搜索公司名称或代码">
+      <div class="tabs" role="tablist" aria-label="筛选">
+        <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">全部</button>
+        <button class="tab" data-filter="selected" type="button" role="tab" aria-selected="false">只看已选</button>
+      </div>
+      <span class="shown" id="shownCount"></span>
+    </div>
+  </div>
+
+  <main class="grid" id="grid" aria-label="公司列表"></main>
+
+  <p class="footer-note">数据来源：微信小程序「国泰海通道合活动 - 上市公司交流」（线下会议），采集于 2026-12-11。勾选结果仅保存在当前设备浏览器中，每人各自勾选互不影响。</p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
