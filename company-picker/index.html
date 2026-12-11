@@ -21,10 +21,19 @@
         <span class="count-chip">已选 <b id="selCount">0</b> 家</span>
         <div class="summary-actions">
           <button class="btn btn-primary" id="copyBtn" type="button">复制名单</button>
+          <button class="btn" id="importBtn" type="button">导入名单</button>
           <button class="btn" id="clearBtn" type="button">清空</button>
         </div>
       </div>
       <div class="chips" id="chipList" aria-live="polite"></div>
+      <div class="import-panel" id="importPanel" hidden>
+        <textarea id="importText" rows="4" placeholder="把同事发来的名单粘贴到这里（每行一家，也支持逗号分隔），例如：&#10;杭叉集团（603298.SH）&#10;药明康德，康龙化成"></textarea>
+        <div class="import-actions">
+          <button class="btn btn-primary" id="importDoBtn" type="button">合并到已选</button>
+          <button class="btn" id="importCancelBtn" type="button">取消</button>
+          <span class="import-result" id="importResult"></span>
+        </div>
+      </div>
       <p class="hint" id="summaryHint">还没勾选公司 —— 点击下方任意公司卡片即可选中，已选公司会汇总在这里。</p>
     </section>
 
@@ -40,7 +49,7 @@
 
   <main class="grid" id="grid" aria-label="公司列表"></main>
 
-  <p class="footer-note">数据来源：微信小程序「国泰海通道合活动 - 上市公司交流」（线下会议），采集于 2026-12-11。勾选结果仅保存在当前设备浏览器中，每人各自勾选互不影响。</p>
+  <p class="footer-note">数据来源：微信小程序「国泰海通道合活动 - 上市公司交流」（线下会议），采集于 2026-12-11。勾选结果保存在各自设备浏览器中；想汇总大家的勾选：每人点「复制名单」发到群里，汇总人用「导入名单」合并即可。</p>
 </div>
 
 <div class="toast" id="toast" role="status"></div>

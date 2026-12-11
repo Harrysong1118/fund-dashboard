@@ -2,7 +2,13 @@
   "use strict";
 
   var companies = window.COMPANIES || [];
-  var STORE_KEY = "gth-company-picks-v1";
+  var STORE_KEY = "gth-company-picks-v2";
+  // 默认已选（童卓已选场次，2026-12-11 小程序截图）
+  var PRESET_NAMES = ["杭叉集团", "双环传动", "敏实集团", "新产业", "金域医学",
+    "诺诚健华", "科伦博泰生物", "药明合联", "艾力斯", "药明康德", "康龙化成"];
+  var ALIASES = { "金域医院": "金域医学", "药明联合": "药明合联", "科伦博泰": "科伦博泰生物" };
+  var nameMap = {};
+  companies.forEach(function (c) { nameMap[c.name] = c; });
   var selected = loadSelected();
 
   var grid = document.getElementById("grid");
@@ -14,6 +20,12 @@
   var searchInput = document.getElementById("searchInput");
   var copyBtn = document.getElementById("copyBtn");
   var clearBtn = document.getElementById("clearBtn");
+  var importBtn = document.getElementById("importBtn");
+  var importPanel = document.getElementById("importPanel");
+  var importText = document.getElementById("importText");
+  var importDoBtn = document.getElementById("importDoBtn");
+  var importCancelBtn = document.getElementById("importCancelBtn");
+  var importResult = document.getElementById("importResult");
   var toastEl = document.getElementById("toast");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
 
@@ -25,11 +37,21 @@
   function loadSelected() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return {};
-      var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") return parsed;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+          if (parsed._cleared) return {};
+          return parsed;
+        }
+      }
     } catch (e) { /* 忽略损坏的本地数据 */ }
-    return {};
+    var preset = {};
+    PRESET_NAMES.forEach(function (nm) {
+      var c = nameMap[nm];
+      if (c) preset[c.n] = true;
+    });
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(preset)); } catch (e) { /* 保存失败不影响使用 */ }
+    return preset;
   }
 
   function saveSelected() {
@@ -49,7 +71,7 @@
   }
 
   function clearAll() {
-    selected = {};
+    selected = { _cleared: 1 };
     saveSelected();
     refresh();
   }
@@ -192,6 +214,36 @@
     return lines.join("\n");
   }
 
+  function mergeImport(text) {
+    var added = [];
+    var missed = [];
+    var seen = false;
+    text.split(/[\r\n]+/).forEach(function (line) {
+      line.split(/[,，、;；]/).forEach(function (part) {
+        var t = part.trim()
+          .replace(/^\d+[.、)）]\s*/, "")
+          .replace(/[（(][^（()）]*[)）]\s*$/, "")
+          .replace(/[,，、;；\s]+$/, "");
+        if (!t) return;
+        seen = true;
+        var c = nameMap[t] || (ALIASES[t] ? nameMap[ALIASES[t]] : null);
+        if (!c) {
+          var inName = companies.filter(function (x) { return x.name.indexOf(t) !== -1; });
+          if (inName.length === 1) c = inName[0];
+        }
+        if (c) {
+          if (!selected[c.n]) {
+            selected[c.n] = true;
+            added.push(c.n);
+          }
+        } else {
+          missed.push(part.trim());
+        }
+      });
+    });
+    return { added: added, missed: missed, seen: seen };
+  }
+
   function copyToClipboard(text, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
@@ -234,6 +286,36 @@
     if (selectedSorted().length === 0) return;
     clearAll();
     toast("已清空勾选");
+  });
+
+  importBtn.addEventListener("click", function () {
+    var open = importPanel.hidden;
+    importPanel.hidden = !open;
+    importResult.textContent = "";
+    if (open) importText.focus();
+  });
+
+  importCancelBtn.addEventListener("click", function () {
+    importPanel.hidden = true;
+    importResult.textContent = "";
+  });
+
+  importDoBtn.addEventListener("click", function () {
+    var res = mergeImport(importText.value);
+    if (!res.seen) return;
+    if (res.added.length > 0) {
+      saveSelected();
+      importText.value = "";
+    }
+    refresh();
+    var parts = [];
+    if (res.added.length > 0) parts.push("已合并 " + res.added.length + " 家");
+    if (res.missed.length > 0) {
+      var shown = res.missed.slice(0, 8).join("、");
+      parts.push(res.missed.length + " 条未识别：" + shown + (res.missed.length > 8 ? "…" : ""));
+    }
+    if (res.added.length === 0 && res.missed.length === 0) parts.push("都在已选里了，可继续粘贴其他人的名单");
+    importResult.textContent = parts.join("；");
   });
 
   searchInput.addEventListener("input", function () {
